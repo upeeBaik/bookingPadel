@@ -1,0 +1,349 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Created with Jaspersoft Studio version 6.8.0.final using JasperReports Library version 6.8.0-2ed8dfabb690ff337a5797129f2cd92902b0c87b  -->
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="nota_pembayaran" pageWidth="595" pageHeight="842" columnWidth="515" leftMargin="40" rightMargin="40" topMargin="30" bottomMargin="30" uuid="a1111111-1111-1111-1111-111111111111">
+	<property name="com.jaspersoft.studio.data.defaultdataadapter" value="One Empty Record"/>
+	<parameter name="ID_PEMBAYARAN" class="java.lang.Integer"/>
+	<queryString>
+		<![CDATA[SELECT
+    pb.id_pembayaran, 
+    pb.tgl_bayar, 
+    pb.metode_bayar, 
+    pb.total_akhir,
+    b.id_booking, 
+    b.tgl_main, 
+    b.jam_mulai, 
+    b.durasi_jam,
+    p.nama_pelanggan, 
+    p.no_telp,
+    l.no_lapangan, 
+    l.tipe_lapangan, 
+    l.harga_per_jam,
+    COALESCE(a.nama_alat, '-') AS nama_alat, 
+    COALESCE(a.harga_sewa_alat, 0) AS harga_sewa_alat, 
+    COALESCE(dsa.jumlah, 0) AS jumlah
+FROM pembayaran pb
+INNER JOIN bookings b ON pb.id_booking = b.id_booking
+INNER JOIN pelanggan p ON b.id_pelanggan = p.id_pelanggan
+INNER JOIN lapangan l ON LOWER(TRIM(b.no_lapangan)) = LOWER(TRIM(l.no_lapangan))
+LEFT JOIN detail_sewa_alat dsa ON b.id_booking = dsa.id_booking
+LEFT JOIN alat a ON dsa.id_alat = a.id_alat
+WHERE pb.id_pembayaran = $P{ID_PEMBAYARAN}]]>
+	</queryString>
+	<field name="id_pembayaran" class="java.lang.Integer"/>
+	<field name="tgl_bayar" class="java.sql.Timestamp"/>
+	<field name="metode_bayar" class="java.lang.String"/>
+	<field name="total_akhir" class="java.math.BigDecimal"/>
+	<field name="id_booking" class="java.lang.Integer"/>
+	<field name="tgl_main" class="java.sql.Date"/>
+	<field name="jam_mulai" class="java.lang.String"/>
+	<field name="durasi_jam" class="java.lang.Integer"/>
+	<field name="nama_pelanggan" class="java.lang.String"/>
+	<field name="no_telp" class="java.lang.String"/>
+	<field name="no_lapangan" class="java.lang.String"/>
+	<field name="tipe_lapangan" class="java.lang.String"/>
+	<field name="harga_per_jam" class="java.math.BigDecimal"/>
+	<field name="nama_alat" class="java.lang.String"/>
+	<field name="harga_sewa_alat" class="java.math.BigDecimal"/>
+	<field name="jumlah" class="java.lang.Integer"/>
+	<variable name="subtotal_alat" class="java.math.BigDecimal" calculation="Sum">
+		<variableExpression><![CDATA[$F{harga_sewa_alat}.multiply(new java.math.BigDecimal($F{jumlah}))]]></variableExpression>
+	</variable>
+	<title>
+		<band height="180">
+			<staticText>
+				<reportElement x="0" y="0" width="515" height="28" uuid="f123e351-cf69-4eba-8fca-943779d8e970"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="SansSerif" size="20" isBold="true"/>
+				</textElement>
+				<text><![CDATA[MATCHPOINT PADEL CLUB]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="0" y="28" width="515" height="16" uuid="661fdceb-de38-4f01-93c0-9c174e662eb0"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="SansSerif" size="10" isItalic="true"/>
+				</textElement>
+				<text><![CDATA[Jl. Padel Utama No. 12, Jakarta - Indonesia]]></text>
+			</staticText>
+			<line>
+				<reportElement x="0" y="52" width="515" height="1" uuid="7645f64f-e5e9-485d-b66b-b0cd164c9cf2"/>
+				<graphicElement>
+					<pen lineWidth="1.0" lineStyle="Dashed"/>
+				</graphicElement>
+			</line>
+			<staticText>
+				<reportElement x="0" y="62" width="90" height="16" uuid="44975bb6-9f14-4709-912d-d786fbdb78ad"/>
+				<textElement>
+					<font fontName="SansSerif" size="10" isBold="true"/>
+				</textElement>
+				<text><![CDATA[No. Nota]]></text>
+			</staticText>
+			<textField>
+				<reportElement x="90" y="62" width="160" height="16" uuid="e6e81705-035d-4261-a485-8e5edbcddd8f"/>
+				<textElement>
+					<font fontName="SansSerif" size="10"/>
+				</textElement>
+				<textFieldExpression><![CDATA[": " + String.valueOf($F{id_pembayaran})]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement x="0" y="78" width="90" height="16" uuid="e05953fd-9315-4710-bdf6-373cb2e97695"/>
+				<textElement>
+					<font fontName="SansSerif" size="10" isBold="true"/>
+				</textElement>
+				<text><![CDATA[Tgl Transaksi]]></text>
+			</staticText>
+			<textField>
+				<reportElement x="90" y="78" width="160" height="16" uuid="59e03ddf-27e5-4c14-89d0-3531c9c91a1a"/>
+				<textElement>
+					<font fontName="SansSerif" size="10"/>
+				</textElement>
+				<textFieldExpression><![CDATA[": " + ($F{tgl_bayar} != null ? new java.text.SimpleDateFormat("dd/MM/yyyy HH:mm").format($F{tgl_bayar}) : "-")]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement x="0" y="94" width="90" height="16" uuid="5044e7ea-4e09-4f3f-ad47-d12ef3d96b1c"/>
+				<textElement>
+					<font fontName="SansSerif" size="10" isBold="true"/>
+				</textElement>
+				<text><![CDATA[ID Booking]]></text>
+			</staticText>
+			<textField>
+				<reportElement x="90" y="94" width="160" height="16" uuid="425b610b-b599-491a-a57f-69c9675f1356"/>
+				<textElement>
+					<font fontName="SansSerif" size="10"/>
+				</textElement>
+				<textFieldExpression><![CDATA[": " + String.valueOf($F{id_booking})]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement x="260" y="62" width="90" height="16" uuid="627d1d75-71bf-46f8-808b-a227554e4b5b"/>
+				<textElement>
+					<font fontName="SansSerif" size="10" isBold="true"/>
+				</textElement>
+				<text><![CDATA[Pelanggan]]></text>
+			</staticText>
+			<textField>
+				<reportElement x="350" y="62" width="165" height="16" uuid="4d692dd7-94f7-45f2-8b52-033693bf9946"/>
+				<textElement>
+					<font fontName="SansSerif" size="10"/>
+				</textElement>
+				<textFieldExpression><![CDATA[": " + $F{nama_pelanggan}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement x="260" y="78" width="90" height="16" uuid="58e1bfba-4093-4f55-985d-06f8a9d73b0b"/>
+				<textElement>
+					<font fontName="SansSerif" size="10" isBold="true"/>
+				</textElement>
+				<text><![CDATA[Lapangan]]></text>
+			</staticText>
+			<textField>
+				<reportElement x="350" y="78" width="165" height="16" uuid="28893411-4d5d-4b76-9987-6f385fd9a911"/>
+				<textElement>
+					<font fontName="SansSerif" size="10"/>
+				</textElement>
+				<textFieldExpression><![CDATA[": " + $F{no_lapangan} + " (" + $F{tipe_lapangan} + ")"]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement x="260" y="94" width="90" height="16" uuid="a770f5e1-04de-40cf-b22e-af51807d2cbd"/>
+				<textElement>
+					<font fontName="SansSerif" size="10" isBold="true"/>
+				</textElement>
+				<text><![CDATA[Waktu Main]]></text>
+			</staticText>
+			<textField>
+				<reportElement x="350" y="94" width="165" height="16" uuid="b42681ae-59f6-40cd-9bdc-41f19dd04b49"/>
+				<textElement>
+					<font fontName="SansSerif" size="10"/>
+				</textElement>
+				<textFieldExpression><![CDATA[": " + ($F{tgl_main} != null ? new java.text.SimpleDateFormat("dd/MM/yyyy").format($F{tgl_main}) : "-") + " " + $F{jam_mulai}]]></textFieldExpression>
+			</textField>
+			<line>
+				<reportElement x="0" y="120" width="515" height="1" uuid="b8bcc8bb-e996-4f70-8156-881a790a8cde"/>
+				<graphicElement>
+					<pen lineWidth="1.0" lineStyle="Dashed"/>
+				</graphicElement>
+			</line>
+			<staticText>
+				<reportElement x="0" y="130" width="515" height="18" uuid="20b899a4-583a-41dd-9bf1-9bdc0055768c"/>
+				<textElement>
+					<font fontName="SansSerif" size="11" isBold="true"/>
+				</textElement>
+				<text><![CDATA[RINCIAN TRANSAKSI]]></text>
+			</staticText>
+		</band>
+	</title>
+	<columnHeader>
+		<band height="22">
+			<staticText>
+				<reportElement x="0" y="0" width="245" height="22" uuid="09cbb543-9d6f-4a5b-aad1-c3bc114cc582"/>
+				<box>
+					<bottomPen lineWidth="1.0" lineStyle="Solid"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font fontName="SansSerif" isBold="true"/>
+				</textElement>
+				<text><![CDATA[Item Alat Tambahan]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="245" y="0" width="60" height="22" uuid="d2b8549a-642a-457e-903c-f1793b75e99c"/>
+				<box>
+					<bottomPen lineWidth="1.0" lineStyle="Solid"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="SansSerif" isBold="true"/>
+				</textElement>
+				<text><![CDATA[Qty]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="305" y="0" width="105" height="22" uuid="3b5cf8d9-7aef-43b7-a49c-b2891df084de"/>
+				<box>
+					<bottomPen lineWidth="1.0" lineStyle="Solid"/>
+				</box>
+				<textElement textAlignment="Right" verticalAlignment="Middle">
+					<font fontName="SansSerif" isBold="true"/>
+				</textElement>
+				<text><![CDATA[Harga Sewa]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="410" y="0" width="105" height="22" uuid="7eeeab83-ae6b-4d36-a9ff-3dd3b16f22d1"/>
+				<box>
+					<bottomPen lineWidth="1.0" lineStyle="Solid"/>
+				</box>
+				<textElement textAlignment="Right" verticalAlignment="Middle">
+					<font fontName="SansSerif" isBold="true"/>
+				</textElement>
+				<text><![CDATA[Subtotal]]></text>
+			</staticText>
+		</band>
+	</columnHeader>
+	<detail>
+		<band height="22">
+			<printWhenExpression><![CDATA[!$F{nama_alat}.equals("-")]]></printWhenExpression>
+			<textField>
+				<reportElement x="0" y="0" width="245" height="22" uuid="671f7b08-291d-42d5-80c6-132b1efc78d1"/>
+				<textElement verticalAlignment="Middle">
+					<font fontName="SansSerif"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{nama_alat}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement x="245" y="0" width="60" height="22" uuid="1128dbb9-1b55-4a85-96ab-ee8557b83dae"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="SansSerif"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{jumlah}]]></textFieldExpression>
+			</textField>
+			<textField pattern="Rp #,##0">
+				<reportElement x="305" y="0" width="105" height="22" uuid="93c717ef-1ff2-4a3a-b82c-992b90103ed7"/>
+				<textElement textAlignment="Right" verticalAlignment="Middle">
+					<font fontName="SansSerif"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{harga_sewa_alat}]]></textFieldExpression>
+			</textField>
+			<textField pattern="Rp #,##0">
+				<reportElement x="410" y="0" width="105" height="22" uuid="e3408d86-30ff-4fc2-8d48-6230e8eee522"/>
+				<textElement textAlignment="Right" verticalAlignment="Middle">
+					<font fontName="SansSerif"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{harga_sewa_alat}.multiply(new java.math.BigDecimal($F{jumlah}))]]></textFieldExpression>
+			</textField>
+		</band>
+	</detail>
+	<summary>
+		<band height="150">
+			<line>
+				<reportElement x="0" y="0" width="515" height="1" uuid="7ab1420b-cc45-4ab2-bd13-16df2221374e"/>
+				<graphicElement>
+					<pen lineWidth="0.5" lineStyle="Solid"/>
+				</graphicElement>
+			</line>
+			<textField>
+				<reportElement x="0" y="8" width="245" height="20" uuid="3b7919f3-b641-4b4b-a05d-c62be12cddac"/>
+				<textElement verticalAlignment="Middle">
+					<font fontName="SansSerif"/>
+				</textElement>
+				<textFieldExpression><![CDATA["Sewa Lapangan - " + $F{no_lapangan}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement x="245" y="8" width="60" height="20" uuid="5ebe1a3c-85cb-4505-b2e3-6261d0f569d0"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="SansSerif"/>
+				</textElement>
+				<textFieldExpression><![CDATA[String.valueOf($F{durasi_jam}) + " Jam"]]></textFieldExpression>
+			</textField>
+			<textField pattern="Rp #,##0">
+				<reportElement x="305" y="8" width="105" height="20" uuid="c3dcf198-d9a1-42d3-845e-2ef32c28cadd"/>
+				<textElement textAlignment="Right" verticalAlignment="Middle">
+					<font fontName="SansSerif"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{harga_per_jam}]]></textFieldExpression>
+			</textField>
+			<textField pattern="Rp #,##0">
+				<reportElement x="410" y="8" width="105" height="20" uuid="ede3c0b1-0b70-4a01-bfca-90223f6d8224"/>
+				<textElement textAlignment="Right" verticalAlignment="Middle">
+					<font fontName="SansSerif"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{harga_per_jam}.multiply(new java.math.BigDecimal($F{durasi_jam}))]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement x="0" y="28" width="245" height="20" uuid="20d79274-a3b0-4d2d-a0ef-dbcaf6f25e37"/>
+				<textElement verticalAlignment="Middle">
+					<font fontName="SansSerif"/>
+				</textElement>
+				<text><![CDATA[Total Sewa Alat Tambahan]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="245" y="28" width="60" height="20" uuid="c59cbcf3-60a2-4d9c-8195-96384be4cf69"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="SansSerif"/>
+				</textElement>
+				<text><![CDATA[-]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="305" y="28" width="105" height="20" uuid="d0337e1e-4f6a-46c1-a28d-ddfe3958289b"/>
+				<textElement textAlignment="Right" verticalAlignment="Middle">
+					<font fontName="SansSerif"/>
+				</textElement>
+				<text><![CDATA[-]]></text>
+			</staticText>
+			<textField pattern="Rp #,##0">
+				<reportElement x="410" y="28" width="105" height="20" uuid="00492740-384d-44c7-8083-e742e3a45d46"/>
+				<textElement textAlignment="Right" verticalAlignment="Middle">
+					<font fontName="SansSerif"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$V{subtotal_alat} == null ? java.math.BigDecimal.ZERO : $V{subtotal_alat}]]></textFieldExpression>
+			</textField>
+			<line>
+				<reportElement x="0" y="55" width="515" height="1" uuid="3cb2bcf2-840f-4419-9f5d-5d73363a3ec8"/>
+				<graphicElement>
+					<pen lineWidth="1.2" lineStyle="Dashed"/>
+				</graphicElement>
+			</line>
+			<staticText>
+				<reportElement x="260" y="65" width="130" height="24" uuid="8f5dbd26-484a-4a7b-87ac-07efab95ed19"/>
+				<textElement verticalAlignment="Middle">
+					<font fontName="SansSerif" size="12" isBold="true"/>
+				</textElement>
+				<text><![CDATA[GRAND TOTAL]]></text>
+			</staticText>
+			<textField pattern="Rp #,##0">
+				<reportElement x="390" y="65" width="125" height="24" uuid="791d4b56-1d9f-4796-9ce3-24d562fc9609"/>
+				<textElement textAlignment="Right" verticalAlignment="Middle">
+					<font fontName="SansSerif" size="13" isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{total_akhir}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement x="0" y="95" width="515" height="16" uuid="15ca09bc-975c-4fdb-8707-183a3842646f"/>
+				<textElement textAlignment="Center">
+					<font fontName="SansSerif" size="10" isItalic="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA["Metode Pembayaran: " + $F{metode_bayar}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement x="0" y="120" width="515" height="20" uuid="094bd13b-f100-4733-bde7-c6ffbbc29dc6"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="SansSerif" size="10"/>
+				</textElement>
+				<text><![CDATA[~~ Terima Kasih Atas Kunjungan Anda ~~]]></text>
+			</staticText>
+		</band>
+	</summary>
+</jasperReport>

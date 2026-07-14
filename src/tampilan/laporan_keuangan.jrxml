@@ -1,0 +1,213 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Created with Jaspersoft Studio version 6.8.0.final using JasperReports Library version 6.8.0-2ed8dfabb690ff337a5797129f2cd92902b0c87b  -->
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="laporan_keuangan" pageWidth="595" pageHeight="842" whenNoDataType="AllSectionsNoDetail" columnWidth="555" leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20" uuid="a2222222-2222-2222-2222-222222222222">
+	<parameter name="tgl_awal" class="java.sql.Date"/>
+	<parameter name="tgl_akhir" class="java.sql.Date"/>
+	<queryString>
+		<![CDATA[SELECT
+    pb.id_pembayaran, pb.tgl_bayar, pb.metode_bayar, pb.total_akhir,
+    p.nama_pelanggan, b.id_booking
+FROM pembayaran pb
+JOIN bookings b  ON pb.id_booking = b.id_booking
+JOIN pelanggan p ON b.id_pelanggan = p.id_pelanggan
+WHERE pb.tgl_bayar BETWEEN $P{tgl_awal} AND $P{tgl_akhir}
+ORDER BY pb.tgl_bayar]]>
+	</queryString>
+	<field name="id_pembayaran" class="java.lang.Integer"/>
+	<field name="tgl_bayar" class="java.sql.Date"/>
+	<field name="metode_bayar" class="java.lang.String"/>
+	<field name="total_akhir" class="java.math.BigDecimal"/>
+	<field name="nama_pelanggan" class="java.lang.String"/>
+	<field name="id_booking" class="java.lang.Integer"/>
+	<variable name="grand_total" class="java.math.BigDecimal" calculation="Sum">
+		<variableExpression><![CDATA[$F{total_akhir}]]></variableExpression>
+	</variable>
+	<variable name="jumlah_transaksi" class="java.lang.Integer" calculation="Count">
+		<variableExpression><![CDATA[$F{id_pembayaran}]]></variableExpression>
+	</variable>
+	<title>
+		<band height="70">
+			<staticText>
+				<reportElement x="0" y="0" width="555" height="30" uuid="bca1ad9d-185d-42b2-8c7e-4b64f82ad07c"/>
+				<textElement textAlignment="Center">
+					<font size="18" isBold="true"/>
+				</textElement>
+				<text><![CDATA[LAPORAN KEUANGAN]]></text>
+			</staticText>
+			<textField pattern="dd/MM/yyyy">
+				<reportElement x="0" y="35" width="270" height="18" uuid="1f11a45a-0006-4163-b0d2-7ff119889b4d"/>
+				<textElement>
+					<font size="10"/>
+				</textElement>
+				<textFieldExpression><![CDATA["Periode: " + $P{tgl_awal}]]></textFieldExpression>
+			</textField>
+			<textField pattern="dd/MM/yyyy">
+				<reportElement x="285" y="35" width="270" height="18" uuid="88292ff8-efd1-416a-9075-710cc8ec608d"/>
+				<textElement textAlignment="Right">
+					<font size="10"/>
+				</textElement>
+				<textFieldExpression><![CDATA["s/d " + $P{tgl_akhir}]]></textFieldExpression>
+			</textField>
+		</band>
+	</title>
+	<columnHeader>
+		<band height="22">
+			<staticText>
+				<reportElement x="0" y="0" width="80" height="22" uuid="22818460-ad72-4761-b730-714123d65381"/>
+				<box>
+					<pen lineWidth="0.5"/>
+				</box>
+				<textElement textAlignment="Center">
+					<font size="9" isBold="true"/>
+				</textElement>
+				<text><![CDATA[ID Pembayaran]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="80" y="0" width="50" height="22" uuid="344f9721-050c-400d-80df-3fce1ce68ec0"/>
+				<box>
+					<pen lineWidth="0.5"/>
+				</box>
+				<textElement textAlignment="Center">
+					<font size="9" isBold="true"/>
+				</textElement>
+				<text><![CDATA[Tanggal]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="130" y="0" width="60" height="22" uuid="4f624f2f-a73d-4b89-92ad-b804f50d93aa"/>
+				<box>
+					<pen lineWidth="0.5"/>
+				</box>
+				<textElement textAlignment="Center">
+					<font size="9" isBold="true"/>
+				</textElement>
+				<text><![CDATA[ID Booking]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="190" y="0" width="160" height="22" uuid="ea2b7638-8961-4df7-b955-83a7b63a7a7b"/>
+				<box>
+					<pen lineWidth="0.5"/>
+				</box>
+				<textElement textAlignment="Center">
+					<font size="9" isBold="true"/>
+				</textElement>
+				<text><![CDATA[Nama Pelanggan]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="350" y="0" width="90" height="22" uuid="cc052302-ee3d-401d-bdc0-815fd506d065"/>
+				<box>
+					<pen lineWidth="0.5"/>
+				</box>
+				<textElement textAlignment="Center">
+					<font size="9" isBold="true"/>
+				</textElement>
+				<text><![CDATA[Metode Bayar]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="440" y="0" width="115" height="22" uuid="4632ee12-f900-46cc-9a8f-687be5c21c27"/>
+				<box>
+					<pen lineWidth="0.5"/>
+				</box>
+				<textElement textAlignment="Center">
+					<font size="9" isBold="true"/>
+				</textElement>
+				<text><![CDATA[Total Bayar]]></text>
+			</staticText>
+		</band>
+	</columnHeader>
+	<detail>
+		<band height="20">
+			<textField>
+				<reportElement x="0" y="0" width="80" height="20" uuid="feae6d1d-a26a-4e24-8712-69716522752c"/>
+				<box>
+					<pen lineWidth="0.5"/>
+				</box>
+				<textElement textAlignment="Center">
+					<font size="9"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{id_pembayaran}]]></textFieldExpression>
+			</textField>
+			<textField pattern="dd/MM/yyyy">
+				<reportElement x="80" y="0" width="50" height="20" uuid="a98c5968-5ac3-4064-a8ad-39236de237b0"/>
+				<box>
+					<pen lineWidth="0.5"/>
+				</box>
+				<textElement textAlignment="Center">
+					<font size="9"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{tgl_bayar}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement x="130" y="0" width="60" height="20" uuid="6821e701-378b-4141-9645-8df6976a3819"/>
+				<box>
+					<pen lineWidth="0.5"/>
+				</box>
+				<textElement textAlignment="Center">
+					<font size="9"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{id_booking}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement x="190" y="0" width="160" height="20" uuid="0e4e33f2-d31b-47d4-9d51-e8ac0e9562f9"/>
+				<box>
+					<pen lineWidth="0.5"/>
+				</box>
+				<textElement>
+					<font size="9"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{nama_pelanggan}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement x="350" y="0" width="90" height="20" uuid="10a6327e-8d5f-4412-8bbf-85e6437a1fff"/>
+				<box>
+					<pen lineWidth="0.5"/>
+				</box>
+				<textElement textAlignment="Center">
+					<font size="9"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{metode_bayar}]]></textFieldExpression>
+			</textField>
+			<textField pattern="#,##0">
+				<reportElement x="440" y="0" width="115" height="20" uuid="c9c67d6e-808e-4eee-90ca-3e909e76dcaf"/>
+				<box>
+					<pen lineWidth="0.5"/>
+				</box>
+				<textElement textAlignment="Right">
+					<font size="9"/>
+				</textElement>
+				<textFieldExpression><![CDATA["Rp " + $F{total_akhir}]]></textFieldExpression>
+			</textField>
+		</band>
+	</detail>
+	<summary>
+		<band height="50">
+			<line>
+				<reportElement x="0" y="0" width="555" height="1" uuid="8067c2cb-7b41-473c-ab51-323e740f9218"/>
+			</line>
+			<textField>
+				<reportElement x="0" y="8" width="270" height="20" uuid="a2a5c480-22c7-465b-a6e9-99edd8dbc70e"/>
+				<textElement>
+					<font size="10" isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA["Jumlah Transaksi: " + $V{jumlah_transaksi}]]></textFieldExpression>
+			</textField>
+			<textField pattern="#,##0">
+				<reportElement x="330" y="8" width="225" height="20" uuid="f02ac411-73d4-49fc-9ea5-8e0be7279310"/>
+				<textElement textAlignment="Right">
+					<font size="10" isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA["TOTAL PENDAPATAN: Rp " + $V{grand_total}]]></textFieldExpression>
+			</textField>
+		</band>
+	</summary>
+	<noData>
+		<band height="40">
+			<staticText>
+				<reportElement x="0" y="10" width="555" height="20" uuid="6db9e395-2f38-42e2-ad5e-9a77d29519af"/>
+				<textElement textAlignment="Center">
+					<font size="11" isItalic="true"/>
+				</textElement>
+				<text><![CDATA[Tidak ada data pembayaran pada periode yang dipilih.]]></text>
+			</staticText>
+		</band>
+	</noData>
+</jasperReport>

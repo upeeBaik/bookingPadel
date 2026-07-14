@@ -1,0 +1,233 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Created with Jaspersoft Studio version 6.8.0.final using JasperReports Library version 6.8.0-2ed8dfabb690ff337a5797129f2cd92902b0c87b  -->
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="laporan_alat_disewa" pageWidth="595" pageHeight="842" whenNoDataType="AllSectionsNoDetail" columnWidth="555" leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20" uuid="a3333333-3333-3333-3333-333333333333">
+	<parameter name="tgl_awal" class="java.sql.Date"/>
+	<parameter name="tgl_akhir" class="java.sql.Date"/>
+	<queryString>
+		<![CDATA[SELECT
+    a.nama_alat, dsa.jumlah, a.harga_sewa_alat,
+    (dsa.jumlah * a.harga_sewa_alat) AS subtotal,
+    b.tgl_main, p.nama_pelanggan
+FROM detail_sewa_alat dsa
+JOIN alat a      ON dsa.id_alat = a.id_alat
+JOIN bookings b  ON dsa.id_booking = b.id_booking
+JOIN pelanggan p ON b.id_pelanggan = p.id_pelanggan
+WHERE b.tgl_main BETWEEN $P{tgl_awal} AND $P{tgl_akhir}
+ORDER BY a.nama_alat, b.tgl_main]]>
+	</queryString>
+	<field name="nama_alat" class="java.lang.String"/>
+	<field name="jumlah" class="java.lang.Integer"/>
+	<field name="harga_sewa_alat" class="java.math.BigDecimal"/>
+	<field name="subtotal" class="java.math.BigDecimal"/>
+	<field name="tgl_main" class="java.sql.Date"/>
+	<field name="nama_pelanggan" class="java.lang.String"/>
+	<variable name="total_jumlah" class="java.lang.Integer" calculation="Sum">
+		<variableExpression><![CDATA[$F{jumlah}]]></variableExpression>
+	</variable>
+	<variable name="total_pendapatan_alat" class="java.math.BigDecimal" calculation="Sum">
+		<variableExpression><![CDATA[$F{subtotal}]]></variableExpression>
+	</variable>
+	<variable name="subtotal_per_alat" class="java.math.BigDecimal" resetType="Group" resetGroup="grupAlat" calculation="Sum">
+		<variableExpression><![CDATA[$F{subtotal}]]></variableExpression>
+	</variable>
+	<group name="grupAlat">
+		<groupExpression><![CDATA[$F{nama_alat}]]></groupExpression>
+		<groupHeader>
+			<band height="22">
+				<textField>
+					<reportElement x="0" y="0" width="555" height="22" uuid="6a6fb363-f78e-4b80-b0a5-aee6fc88b780"/>
+					<textElement>
+						<font size="10" isBold="true"/>
+					</textElement>
+					<textFieldExpression><![CDATA["Alat: " + $F{nama_alat} + "  (Harga sewa: Rp " + $F{harga_sewa_alat} + " / unit)"]]></textFieldExpression>
+				</textField>
+			</band>
+		</groupHeader>
+		<groupFooter>
+			<band height="24">
+				<line>
+					<reportElement x="0" y="0" width="555" height="1" uuid="63f9a4ef-c273-4655-a4b6-13bde963813d"/>
+				</line>
+				<textField>
+					<reportElement x="0" y="4" width="270" height="18" uuid="0194f56d-2579-40fe-b10f-c07d474a69b6"/>
+					<textElement>
+						<font size="9" isItalic="true"/>
+					</textElement>
+					<textFieldExpression><![CDATA["Subtotal " + $F{nama_alat}]]></textFieldExpression>
+				</textField>
+				<textField pattern="#,##0">
+					<reportElement x="440" y="4" width="115" height="18" uuid="d225db21-5e85-463f-9934-cbf6c08b34c0"/>
+					<textElement textAlignment="Right">
+						<font size="9" isItalic="true"/>
+					</textElement>
+					<textFieldExpression><![CDATA["Rp " + $V{subtotal_per_alat}]]></textFieldExpression>
+				</textField>
+			</band>
+		</groupFooter>
+	</group>
+	<title>
+		<band height="70">
+			<staticText>
+				<reportElement x="0" y="0" width="555" height="30" uuid="d6e4fb25-e1d2-4158-9894-d48915d7ccb8"/>
+				<textElement textAlignment="Center">
+					<font size="18" isBold="true"/>
+				</textElement>
+				<text><![CDATA[LAPORAN ALAT YANG DISEWA]]></text>
+			</staticText>
+			<textField pattern="dd/MM/yyyy">
+				<reportElement x="0" y="35" width="270" height="18" uuid="76f45b75-1784-4ff2-8bd5-11753fae84a4"/>
+				<textElement>
+					<font size="10"/>
+				</textElement>
+				<textFieldExpression><![CDATA["Periode: " + $P{tgl_awal}]]></textFieldExpression>
+			</textField>
+			<textField pattern="dd/MM/yyyy">
+				<reportElement x="285" y="35" width="270" height="18" uuid="19a744d6-fece-4779-bcaf-dd8180f66b2f"/>
+				<textElement textAlignment="Right">
+					<font size="10"/>
+				</textElement>
+				<textFieldExpression><![CDATA["s/d " + $P{tgl_akhir}]]></textFieldExpression>
+			</textField>
+		</band>
+	</title>
+	<columnHeader>
+		<band height="20">
+			<staticText>
+				<reportElement x="0" y="0" width="90" height="20" uuid="75e20208-1611-4b61-8822-3a2f0b8df42b"/>
+				<box>
+					<pen lineWidth="0.5"/>
+				</box>
+				<textElement textAlignment="Center">
+					<font size="9" isBold="true"/>
+				</textElement>
+				<text><![CDATA[Tgl Main]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="90" y="0" width="190" height="20" uuid="ae28da7a-82a8-4656-a6a4-ddc6f2d4cfd0"/>
+				<box>
+					<pen lineWidth="0.5"/>
+				</box>
+				<textElement textAlignment="Center">
+					<font size="9" isBold="true"/>
+				</textElement>
+				<text><![CDATA[Nama Pelanggan]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="280" y="0" width="60" height="20" uuid="1e2ee504-9576-4e62-b903-2bff1bafe57f"/>
+				<box>
+					<pen lineWidth="0.5"/>
+				</box>
+				<textElement textAlignment="Center">
+					<font size="9" isBold="true"/>
+				</textElement>
+				<text><![CDATA[Jumlah]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="340" y="0" width="100" height="20" uuid="aee44b24-fa96-43a5-abe5-8363e71f2a4e"/>
+				<box>
+					<pen lineWidth="0.5"/>
+				</box>
+				<textElement textAlignment="Center">
+					<font size="9" isBold="true"/>
+				</textElement>
+				<text><![CDATA[Harga Satuan]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="440" y="0" width="115" height="20" uuid="ee2cfe1e-df8b-4ae8-9e82-45dbd73e2bb1"/>
+				<box>
+					<pen lineWidth="0.5"/>
+				</box>
+				<textElement textAlignment="Center">
+					<font size="9" isBold="true"/>
+				</textElement>
+				<text><![CDATA[Subtotal]]></text>
+			</staticText>
+		</band>
+	</columnHeader>
+	<detail>
+		<band height="18">
+			<textField pattern="dd/MM/yyyy">
+				<reportElement x="0" y="0" width="90" height="18" uuid="ca3bbf18-53ca-4813-9cdb-1fdddfa04dd1"/>
+				<box>
+					<pen lineWidth="0.5"/>
+				</box>
+				<textElement textAlignment="Center">
+					<font size="9"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{tgl_main}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement x="90" y="0" width="190" height="18" uuid="bfa0739f-91d6-458a-a0d0-28cb8af4df6b"/>
+				<box>
+					<pen lineWidth="0.5"/>
+				</box>
+				<textElement>
+					<font size="9"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{nama_pelanggan}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement x="280" y="0" width="60" height="18" uuid="e25c72a5-ea61-414d-8194-cf703124393e"/>
+				<box>
+					<pen lineWidth="0.5"/>
+				</box>
+				<textElement textAlignment="Center">
+					<font size="9"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{jumlah}]]></textFieldExpression>
+			</textField>
+			<textField pattern="#,##0">
+				<reportElement x="340" y="0" width="100" height="18" uuid="86aa7219-95fe-488f-81bc-0bba966cbe73"/>
+				<box>
+					<pen lineWidth="0.5"/>
+				</box>
+				<textElement textAlignment="Right">
+					<font size="9"/>
+				</textElement>
+				<textFieldExpression><![CDATA["Rp " + $F{harga_sewa_alat}]]></textFieldExpression>
+			</textField>
+			<textField pattern="#,##0">
+				<reportElement x="440" y="0" width="115" height="18" uuid="2a4dd390-bf3b-44a4-be01-eb2a06ba276d"/>
+				<box>
+					<pen lineWidth="0.5"/>
+				</box>
+				<textElement textAlignment="Right">
+					<font size="9"/>
+				</textElement>
+				<textFieldExpression><![CDATA["Rp " + $F{subtotal}]]></textFieldExpression>
+			</textField>
+		</band>
+	</detail>
+	<summary>
+		<band height="40">
+			<line>
+				<reportElement x="0" y="0" width="555" height="1" uuid="965163ad-5b37-447a-94bc-376228cf1c89"/>
+			</line>
+			<textField>
+				<reportElement x="0" y="8" width="270" height="20" uuid="bcb0be93-4cf9-49a6-9aed-5fcdd42cd32a"/>
+				<textElement>
+					<font size="10" isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA["Total Unit Disewa: " + $V{total_jumlah}]]></textFieldExpression>
+			</textField>
+			<textField pattern="#,##0">
+				<reportElement x="330" y="8" width="225" height="20" uuid="b3a97d8b-1718-4a47-8c0d-d223f9bb15ac"/>
+				<textElement textAlignment="Right">
+					<font size="10" isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA["TOTAL PENDAPATAN ALAT: Rp " + $V{total_pendapatan_alat}]]></textFieldExpression>
+			</textField>
+		</band>
+	</summary>
+	<noData>
+		<band height="40">
+			<staticText>
+				<reportElement x="0" y="10" width="555" height="20" uuid="a9a67152-a15e-4f29-9b64-2bf11778e85a"/>
+				<textElement textAlignment="Center">
+					<font size="11" isItalic="true"/>
+				</textElement>
+				<text><![CDATA[Tidak ada data sewa alat pada periode yang dipilih.]]></text>
+			</staticText>
+		</band>
+	</noData>
+</jasperReport>
